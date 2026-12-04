@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIOPEAU — Escritorio de Trabajo</title>
+
+  <!-- Google Fonts: Editorial High-Contrast Serif + Clean Geometric Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Firebase SDKs (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <!-- html2canvas para captura visual opcional -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+
+  <style>
+    :root {
+      --linen: #F3F1EB;
+      --linen-alt: #EAE6DC;
+      --forest: #313E27;
+      --forest-deep: #242E1C;
+      --sage: #636B52;
+      --sage-muted: #828A72;
+      --ochre: #B39F64;
+      --ochre-soft: #C7B682;
+      --paper: #FAF9F6;
+      --ink: #22291C;
+      --ink-soft: #5A6252;
+      --grid-line: #C8C3B5;
+      --grid-line-dark: #48563C;
+      --danger: #8E3B2E;
+      --serif: 'Playfair Display', Georgia, serif;
+      --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0px !important;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--linen);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+    }
+
+    /* Architectural Container */
+    .editorial-frame {
+      max-width: 1380px;
+      margin: 0 auto;
+      background-color: var(--linen);
+      border: 1px solid var(--forest);
+    }
+
+    /* Top Utility Bar */
+    .top-utility {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 24px;
+      background-color: var(--forest);
+      color: var(--linen);
+      border-bottom: 1px solid var(--forest);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .brand-tag {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+      flex-wrap: wrap;
+    }
+
+    .brand-tag span.divider {
+      color: var(--ochre);
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 9px;
+      border: 1px solid rgba(243, 241, 235, 0.35);
+      background-color: rgba(255, 255, 255, 0.06);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--linen);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      background-color: var(--ochre);
+      display: inline-block;
+    }
+
+    .sync-badge.online .sync-dot {
+      background-color: #9CC97F;
+    }
+
+    .sync-badge.syncing .sync-dot {
+      background-color: var(--ochre);
+      animation: pulseDot 1s infinite alternate;
+    }
+
+    .sync-badge.offline .sync-dot {
+      background-color: #E07A68;
+    }
+
+    @keyframes pulseDot {
+      from { opacity: 0.35; }
+      to { opacity: 1; }
+    }
+
+    .utility-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Editorial Buttons */
+    .btn {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      padding: 9px 15px;
+      border: 1px solid var(--forest);
+      background-color: transparent;
+      color: var(--forest);
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background-color: var(--forest);
+      color: var(--linen);
+    }
+
+    .btn-light {
+      border-color: rgba(243, 241, 235, 0.45);
+      color: var(--linen);
+    }
+
+    .btn-light:hover {
+      background-color: var(--ochre);
+      border-color: var(--ochre);
+      color: var(--forest-deep);
+    }
+
+    .btn-solid {
+      background-color: var(--forest);
+      color: var(--linen);
+    }
+
+    .btn-solid:hover {
+      background-color: var(--sage);
+      border-color: var(--sage);
+    }
+
+    .btn-ochre {
+      background-color: var(--ochre);
+      border-color: var(--ochre);
+      color: var(--forest-deep);
+    }
+
+    .btn-ochre:hover {
+      background-color: var(--forest);
+      border-color: var(--forest);
+      color: var(--linen);
+    }
+
+    .btn-danger {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background-color: var(--danger);
+      color: var(--linen);
+    }
+
+    /* Monumental Split Header */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      border-bottom: 1px solid var(--forest);
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-left {
+      padding: 36px 32px;
+      border-right: 1px solid var(--forest);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .hero-left {
+        border-right: none;
+        border-bottom: 1px solid var(--forest);
+        padding: 26px 20px;
+      }
+    }
+
+    .eyebrow {
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 24px;
+      height: 1px;
+      background-color: var(--sage);
+    }
+
+    h1.monumental-title {
+      font-family: var(--serif);
+      font-size: clamp(2.35rem, 4.4vw, 3.85rem);
+      font-weight: 400;
+      line-height: 1.03;
+      letter-spacing: -0.02em;
+      color: var(--forest);
+      text-transform: uppercase;
+    }
+
+    h1.monumental-title span.sub-serif {
+      display: block;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.4rem, 2.3vw, 2rem);
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--sage);
+      margin-top: 8px;
+    }
+
+    /* Cycle Parameters Grid */
+    .cycle-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--grid-line);
+      border-left: 1px solid var(--grid-line);
+    }
+
+    @media (max-width: 900px) {
+      .cycle-meta-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .cycle-meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .meta-cell {
+      padding: 13px 15px;
+      border-right: 1px solid var(--grid-line);
+      border-bottom: 1px solid var(--grid-line);
+      background-color: var(--paper);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .meta-cell.highlight-cell {
+      background-color: var(--linen-alt);
+    }
+
+    .meta-cell label {
+      display: block;
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 5px;
+    }
+
+    .meta-cell input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: var(--serif);
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--forest);
+      outline: none;
+      padding: 2px 0;
+      border-bottom: 1px dashed transparent;
+    }
+
+    .meta-cell input:focus {
+      border-bottom-color: var(--ochre);
+    }
+
+    .meta-static-val {
+      font-family: var(--serif);
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: var(--forest);
+      padding: 2px 0;
+    }
+
+    .meta-sub-note {
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+
+    /* Advance Payment Banner inside Hero Left */
+    .payment-policy-box {
+      border: 1px solid var(--forest);
+      background-color: var(--paper);
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .payment-policy-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .payment-policy-text {
+      font-size: 0.84rem;
+      color: var(--ink);
+      line-height: 1.48;
+    }
+
+    .payment-policy-text strong {
+      color: var(--forest);
+      font-weight: 700;
+    }
+
+    .payment-status-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      background-color: var(--danger);
+      color: var(--linen);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .payment-status-pill.paid {
+      background-color: var(--forest);
+      color: var(--linen);
+    }
+
+    .next-payment-box {
+      border-left: 1px solid var(--grid-line);
+      padding-left: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .next-payment-box {
+        border-left: none;
+        border-top: 1px solid var(--grid-line);
+        padding-left: 0;
+        padding-top: 12px;
+      }
+    }
+
+    .next-payment-box label {
+      display: block;
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 3px;
+    }
+
+    .next-payment-box input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--forest);
+      outline: none;
+      border-bottom: 1px dashed var(--grid-line);
+      padding-bottom: 2px;
+    }
+
+    .next-payment-box input:focus {
+      border-bottom-color: var(--forest);
+    }
+
+    .next-payment-box small {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--ink-soft);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    /* Hero Right: Botanical Counter & Cycle Reset */
+    .hero-right {
+      background-color: var(--sage);
+      color: var(--linen);
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid rgba(243, 241, 235, 0.3);
+      padding-bottom: 12px;
+    }
+
+    .progress-header span {
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .big-counter {
+      font-family: var(--serif);
+      font-size: clamp(3.4rem, 5vw, 4.6rem);
+      font-weight: 400;
+      line-height: 0.95;
+      color: var(--linen);
+      margin: 10px 0;
+    }
+
+    .big-counter small {
+      font-size: 1.45rem;
+      color: var(--ochre-soft);
+      font-style: italic;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: rgba(36, 46, 28, 0.45);
+      border: 1px solid rgba(243, 241, 235, 0.4);
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--ochre);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero-stats-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border-top: 1px solid rgba(243, 241, 235, 0.3);
+      padding-top: 14px;
+      gap: 12px;
+    }
+
+    .stat-mini strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 1.65rem;
+      font-weight: 500;
+      line-height: 1.1;
+    }
+
+    .stat-mini span {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.88;
+    }
+
+    .cycle-reset-box {
+      border-top: 1px solid rgba(243, 241, 235, 0.3);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cycle-reset-box p {
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: rgba(243, 241, 235, 0.92);
+    }
+
+    /* Non-Accumulation Expiration Banner */
+    .expiration-banner {
+      background-color: var(--ochre);
+      color: var(--forest-deep);
+      padding: 14px 28px;
+      border-bottom: 1px solid var(--forest);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .expiration-banner .exp-title {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .expiration-banner .exp-copy {
+      font-size: 0.85rem;
+      font-weight: 500;
+      max-width: 820px;
+    }
+
+    /* 4-Step Agreement Workflow Section */
+    .workflow-section {
+      border-bottom: 1px solid var(--forest);
+      background-color: var(--paper);
+    }
+
+    .workflow-header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--grid-line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      background-color: var(--linen-alt);
+    }
+
+    .workflow-header h2 {
+      font-family: var(--serif);
+      font-size: 1.45rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--forest);
+    }
+
+    .workflow-header p {
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      max-width: 680px;
+    }
+
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    @media (max-width: 1024px) {
+      .workflow-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .workflow-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .workflow-step {
+      padding: 22px 24px;
+      border-right: 1px solid var(--grid-line);
+      border-bottom: 1px solid var(--grid-line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .workflow-step:nth-child(4n) {
+      border-right: none;
+    }
+
+    @media (max-width: 1024px) {
+      .workflow-step:nth-child(2n) {
+        border-right: none;
+      }
+    }
+
+    .step-num {
+      font-family: var(--serif);
+      font-size: 2.1rem;
+      font-weight: 400;
+      line-height: 1;
+      color: var(--ochre);
+    }
+
+    .step-title {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--forest);
+      line-height: 1.25;
+    }
+
+    .step-desc {
+      font-size: 0.83rem;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+
+    /* Filter & Action Control Bar */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--forest);
+      background-color: var(--linen-alt);
+    }
+
+    .section-heading-group {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .section-heading-group h2 {
+      font-family: var(--serif);
+      font-size: 1.65rem;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--forest);
+    }
+
+    .section-heading-group span {
+      font-size: 0.78rem;
+      color: var(--sage);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border: 1px solid var(--forest);
+      background-color: var(--paper);
+    }
+
+    .filter-tab {
+      font-family: var(--sans);
+      font-size: 0.73rem;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      padding: 9px 14px;
+      border: none;
+      border-right: 1px solid var(--grid-line);
+      background: transparent;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-tab:last-child {
+      border-right: none;
+    }
+
+    .filter-tab:hover {
+      color: var(--forest);
+      background-color: var(--linen);
+    }
+
+    .filter-tab.active {
+      background-color: var(--forest);
+      color: var(--linen);
+    }
+
+    /* Editorial Deliverables Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--forest);
+    }
+
+    @media (max-width: 1080px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .content-card {
+      padding: 24px;
+      border-right: 1px solid var(--grid-line);
+      border-bottom: 1px solid var(--grid-line);
+      background-color: var(--paper);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: background-color 0.2s ease;
+      position: relative;
+    }
+
+    .content-card:nth-child(3n) {
+      border-right: none;
+    }
+
+    @media (max-width: 1080px) {
+      .content-card:nth-child(3n) {
+        border-right: 1px solid var(--grid-line);
+      }
+      .content-card:nth-child(2n) {
+        border-right: none;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .content-card {
+        border-right: none !important;
+      }
+    }
+
+    .content-card:hover {
+      background-color: var(--linen);
+    }
+
+    .content-card.is-published {
+      background-color: #EFECE3;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--grid-line);
+      padding-bottom: 12px;
+    }
+
+    .card-index {
+      font-family: var(--serif);
+      font-size: 2.35rem;
+      font-weight: 400;
+      line-height: 0.9;
+      color: var(--forest);
+    }
+
+    .card-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .badge-format {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border: 1px solid var(--forest);
+      color: var(--forest);
+      background-color: transparent;
+    }
+
+    .badge-pillar {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sage);
+      font-weight: 600;
+    }
+
+    .card-body h3 {
+      font-family: var(--serif);
+      font-size: 1.32rem;
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--forest);
+      margin-bottom: 8px;
+    }
+
+    .card-notes {
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .card-meta-line {
+      font-size: 0.75rem;
+      color: var(--sage);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed var(--grid-line);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--grid-line);
+    }
+
+    .status-select {
+      flex: 1;
+      font-family: var(--sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 9px 10px;
+      border: 1px solid var(--forest);
+      background-color: var(--paper);
+      color: var(--forest);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .status-select[data-status="Pendiente de material"] {
+      border-left: 5px solid var(--ochre);
+      background-color: #FAF6EC;
+      color: #5C4E26;
+    }
+
+    .status-select[data-status="Publicado"] {
+      border-left: 5px solid var(--forest);
+      background-color: var(--forest);
+      color: var(--linen);
+    }
+
+    .icon-btn {
+      padding: 8px 11px;
+      border: 1px solid var(--grid-line);
+      background-color: var(--paper);
+      color: var(--forest);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--forest);
+      background-color: var(--forest);
+      color: var(--linen);
+    }
+
+    /* Paid Media / Pauta Administration Section */
+    .pauta-section {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      border-bottom: 1px solid var(--forest);
+      background-color: var(--linen-alt);
+    }
+
+    @media (max-width: 960px) {
+      .pauta-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pauta-intro {
+      padding: 32px 28px;
+      border-right: 1px solid var(--forest);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      background-color: var(--forest-deep);
+      color: var(--linen);
+    }
+
+    @media (max-width: 960px) {
+      .pauta-intro {
+        border-right: none;
+        border-bottom: 1px solid var(--forest);
+      }
+    }
+
+    .pauta-intro h2 {
+      font-family: var(--serif);
+      font-size: 1.85rem;
+      font-weight: 400;
+      text-transform: uppercase;
+      line-height: 1.12;
+      color: var(--linen);
+    }
+
+    .pauta-intro p {
+      font-size: 0.88rem;
+      color: rgba(243, 241, 235, 0.85);
+      line-height: 1.6;
+    }
+
+    .pauta-metrics-panel {
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background-color: var(--paper);
+    }
+
+    .pauta-cards-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--forest);
+    }
+
+    @media (max-width: 680px) {
+      .pauta-cards-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pauta-box {
+      padding: 18px 20px;
+      border-right: 1px solid var(--grid-line);
+      background-color: var(--linen);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pauta-box:last-child {
+      border-right: none;
+      background-color: var(--paper);
+    }
+
+    @media (max-width: 680px) {
+      .pauta-box {
+        border-right: none;
+        border-bottom: 1px solid var(--grid-line);
+      }
+      .pauta-box:last-child {
+        border-bottom: none;
+      }
+    }
+
+    .pauta-box label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sage);
+    }
+
+    .pauta-input-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      border-bottom: 1px solid var(--forest);
+      padding-bottom: 4px;
+    }
+
+    .pauta-input-wrap span.currency {
+      font-family: var(--serif);
+      font-size: 1.45rem;
+      color: var(--forest);
+    }
+
+    .pauta-input-wrap input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: var(--serif);
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--forest);
+      outline: none;
+    }
+
+    .pauta-balance-value {
+      font-family: var(--serif);
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--forest);
+      line-height: 1.2;
+    }
+
+    .pauta-balance-value.over-budget {
+      color: var(--danger);
+    }
+
+    .pauta-subtext {
+      font-size: 0.76rem;
+      color: var(--ink-soft);
+    }
+
+    .pauta-notes-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pauta-notes-row label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sage);
+    }
+
+    .pauta-notes-row input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--grid-line);
+      background-color: var(--linen);
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .pauta-notes-row input:focus {
+      border-color: var(--forest);
+      background-color: var(--paper);
+    }
+
+    /* Bottom Split Grid: Special Requests & Minutes */
+    .bottom-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 960px) {
+      .bottom-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .split-panel-left {
+      padding: 32px 28px;
+      border-right: 1px solid var(--forest);
+      background-color: var(--linen);
+    }
+
+    @media (max-width: 960px) {
+      .split-panel-left {
+        border-right: none;
+        border-bottom: 1px solid var(--forest);
+        padding: 24px 20px;
+      }
+    }
+
+    .split-panel-right {
+      padding: 32px 28px;
+      background-color: var(--forest);
+      color: var(--linen);
+    }
+
+    @media (max-width: 960px) {
+      .split-panel-right {
+        padding: 24px 20px;
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid currentColor;
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+
+    .panel-header h2 {
+      font-family: var(--serif);
+      font-size: 1.65rem;
+      font-weight: 400;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .panel-header .tag {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    /* Inline Forms */
+    .inline-add-form {
+      display: flex;
+      gap: 0;
+      margin-bottom: 20px;
+      border: 1px solid var(--forest);
+    }
+
+    .inline-add-form input {
+      flex: 1;
+      padding: 11px 14px;
+      border: none;
+      background-color: var(--paper);
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .inline-add-form button {
+      border: none;
+      border-left: 1px solid var(--forest);
+      padding: 0 18px;
+      background-color: var(--ochre);
+      color: var(--forest-deep);
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .inline-add-form button:hover {
+      background-color: var(--forest);
+      color: var(--linen);
+    }
+
+    /* Checklist Items */
+    .req-list {
+      list-style: none;
+      border-top: 1px solid var(--grid-line);
+    }
+
+    .req-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 4px;
+      border-bottom: 1px solid var(--grid-line);
+    }
+
+    .req-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .req-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 1px solid var(--forest);
+      background-color: var(--paper);
+      margin-top: 2px;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .req-checkbox:checked {
+      background-color: var(--forest);
+    }
+
+    .req-checkbox:checked::after {
+      content: "✓";
+      position: absolute;
+      color: var(--linen);
+      font-size: 12px;
+      top: -1px;
+      left: 3px;
+    }
+
+    .req-text {
+      font-size: 0.9rem;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .req-text.done {
+      text-decoration: line-through;
+      color: var(--ink-soft);
+      opacity: 0.7;
+    }
+
+    .req-date {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--sage);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 3px;
+    }
+
+    .del-mini {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-soft);
+      font-size: 0.75rem;
+      padding: 3px 7px;
+      cursor: pointer;
+    }
+
+    .del-mini:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* Minutes Log (Dark Forest Panel) */
+    .minute-form {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+      padding: 16px;
+      border: 1px solid rgba(243, 241, 235, 0.28);
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    @media (max-width: 560px) {
+      .minute-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .minute-form input,
+    .minute-form textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid rgba(243, 241, 235, 0.35);
+      background-color: var(--forest-deep);
+      color: var(--linen);
+      font-family: var(--sans);
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .minute-form input::placeholder,
+    .minute-form textarea::placeholder {
+      color: rgba(243, 241, 235, 0.5);
+    }
+
+    .minute-form textarea {
+      grid-column: 1 / -1;
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .minute-form .minute-submit-row {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .minutes-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .minute-entry {
+      padding: 16px 18px;
+      border: 1px solid rgba(243, 241, 235, 0.25);
+      background-color: rgba(36, 46, 28, 0.65);
+    }
+
+    .minute-entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(243, 241, 235, 0.15);
+    }
+
+    .minute-entry-date {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ochre-soft);
+      font-weight: 600;
+    }
+
+    .minute-entry h4 {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--linen);
+      margin-bottom: 6px;
+    }
+
+    .minute-entry p {
+      font-size: 0.86rem;
+      color: rgba(243, 241, 235, 0.85);
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    /* Editorial Footer */
+    .editorial-footer {
+      padding: 16px 28px;
+      border-top: 1px solid var(--forest);
+      background-color: var(--linen-alt);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(28, 35, 22, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 600px;
+      background-color: var(--linen);
+      border: 1px solid var(--forest);
+      padding: 28px;
+      box-shadow: 12px 12px 0px var(--forest);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--forest);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    .modal-head h3 {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      color: var(--forest);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--sage);
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      padding: 10px 12px;
+      border: 1px solid var(--forest);
+      background-color: var(--paper);
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .form-field textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--grid-line);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background-color: var(--forest);
+      color: var(--linen);
+      border: 1px solid var(--ochre);
+      padding: 12px 18px;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      z-index: 1200;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="editorial-frame" id="captureArea">
+
+    <!-- Top Utility Navigation -->
+    <header class="top-utility">
+      <div class="brand-tag">
+        <span>BIOPEAU — DRA. GINA ZARAUT</span>
+        <span class="divider">/</span>
+        <span>AGENCIA REINVENTA</span>
+        <span class="sync-badge syncing" id="syncBadge" title="Estado de conexión con Firebase Realtime Database">
+          <span class="sync-dot"></span>
+          <span id="syncText">Conectando Firebase...</span>
+        </span>
+      </div>
+      <div class="utility-actions">
+        <button class="btn btn-light" onclick="copyWhatsAppSummary()">Resumen WhatsApp</button>
+        <button class="btn btn-light" onclick="exportJSON()">Exportar JSON</button>
+        <button class="btn btn-light" onclick="document.getElementById('importFile').click()">Importar</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+      </div>
+    </header>
+
+    <!-- Monumental Split Hero -->
+    <section class="hero-grid">
+      <div class="hero-left">
+        <div>
+          <div class="eyebrow">Dirección Editorial &amp; Estrategia Digital</div>
+          <h1 class="monumental-title">
+            BIOPEAU
+            <span class="sub-serif">Escritorio de Trabajo</span>
+          </h1>
+        </div>
+
+        <!-- Cycle Parameters -->
+        <div class="cycle-meta-grid">
+          <div class="meta-cell">
+            <label for="cycleMonth">Mes Vigente en Curso</label>
+            <input type="text" id="cycleMonth" value="Diciembre 2026" onchange="updateMeta()" />
+            <span class="meta-sub-note">Operación activa del período</span>
+          </div>
+          <div class="meta-cell">
+            <label for="cutoffDate">Fecha de Corte / Vencimiento</label>
+            <input type="text" id="cutoffDate" value="30 de Diciembre, 2026" onchange="updateMeta()" />
+            <span class="meta-sub-note">Reinicia tablero al cierre</span>
+          </div>
+          <div class="meta-cell highlight-cell">
+            <label>Volumen Pactado</label>
+            <div class="meta-static-val">12 Contenidos</div>
+            <span class="meta-sub-note">Instagram + TikTok</span>
+          </div>
+          <div class="meta-cell highlight-cell">
+            <label>Inversión Mensual</label>
+            <div class="meta-static-val">$6,500 MXN</div>
+            <span class="meta-sub-note">Pago por anticipado</span>
+          </div>
+        </div>
+
+        <!-- Advance Payment Policy & Next Payment Schedule -->
+        <div class="payment-policy-box">
+          <div class="payment-policy-text">
+            <strong>Esquema de Pago Anticipado:</strong> Biopeau cubre por anticipado cada mes vigente. Al día de hoy está corriendo el mes de <strong id="runningMonthText">Diciembre 2026</strong>, cuyo pago debió realizarse el <strong>30 de noviembre</strong>.
+            <div>
+              <span class="payment-status-pill" id="paymentStatusBadge" onclick="togglePaymentStatus()" style="cursor:pointer;" title="Haz clic para alternar estatus de pago">
+                Pendiente de pago (venció 30 nov)
+              </span>
+            </div>
+          </div>
+          <div class="next-payment-box">
+            <label for="nextPaymentDate">Próximo Pago Programado</label>
+            <input type="text" id="nextPaymentDate" value="30 de Diciembre, 2026" onchange="updateMeta()" />
+            <small>Cubre de forma anticipada la producción del <strong>mes de enero</strong>.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div>
+          <div class="progress-header">
+            <span>Cumplimiento del Ciclo</span>
+            <span id="progressPercentLabel">0%</span>
+          </div>
+          <div class="big-counter">
+            <span id="publishedCountBig">00</span> <small>/ <span id="totalCountBig">12</span> Publicados</small>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressBarFill"></div>
+          </div>
+        </div>
+
+        <div class="hero-stats-row">
+          <div class="stat-mini">
+            <strong id="statPendingMaterial">0</strong>
+            <span>Pendiente de material</span>
+          </div>
+          <div class="stat-mini">
+            <strong id="statPublished">0</strong>
+            <span>Publicados en redes</span>
+          </div>
+        </div>
+
+        <div class="cycle-reset-box">
+          <p>Al llegar la fecha de corte, el ciclo vence y el tablero se reinicia para el nuevo período.</p>
+          <button class="btn btn-ochre" onclick="resetCycleAtCutoff()">Cerrar Corte y Reiniciar Ciclo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Explicit Non-Accumulation Expiration Notice -->
+    <div class="expiration-banner">
+      <div class="exp-title">
+        <span>Aviso de Vigencia al Corte</span>
+      </div>
+      <div class="exp-copy">
+        Los 12 contenidos pactados corresponden exclusivamente al ciclo mensual vigente. <strong>Al llegar la fecha de corte, los contenidos pendientes vencen, no son acumulables para el siguiente período</strong> y la herramienta se reinicia para comenzar la nueva parrilla mensual.
+      </div>
+    </div>
+
+    <!-- 4-Stage Agreement Workflow -->
+    <section class="workflow-section">
+      <div class="workflow-header">
+        <h2>Proceso Integral Incluido en el Acuerdo</h2>
+        <p>Cada pieza pasa por cuatro etapas estratégicas y técnicas antes de llegar a pantalla. Este flujo garantiza rigor dermatológico, narrativa clara y consistencia visual.</p>
+      </div>
+      <div class="workflow-grid">
+        <article class="workflow-step">
+          <div class="step-num">01</div>
+          <h3 class="step-title">Desarrollo de Parrilla de Contenido</h3>
+          <p class="step-desc">Planeación estratégica mensual, selección de tratamientos dermatológicos, ángulos educativos y calendario equilibrado entre educación, autoridad clínica y conversión.</p>
+        </article>
+        <article class="workflow-step">
+          <div class="step-num">02</div>
+          <h3 class="step-title">Creación de Guiones</h3>
+          <p class="step-desc">Redacción de ganchos de retención (hooks), estructura narrativa médica comprensible para el paciente, indicaciones de grabación y llamados a la acción efectivos.</p>
+        </article>
+        <article class="workflow-step">
+          <div class="step-num">03</div>
+          <h3 class="step-title">Edición de Video</h3>
+          <p class="step-desc">Montaje dinámico vertical (9:16), limpieza de audio, corrección de color estética, subtitulado editorial y diseño de apoyo visual acorde a la identidad Biopeau.</p>
+        </article>
+        <article class="workflow-step">
+          <div class="step-num">04</div>
+          <h3 class="step-title">Posteo en Instagram y TikTok</h3>
+          <p class="step-desc">Redacción de copies persuasivos, optimización de hashtags y palabras clave, selección de portadas y publicación programada multiplataforma en IG y TikTok.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Filter & New Deliverable Bar -->
+    <section class="control-bar">
+      <div class="section-heading-group">
+        <h2>Parrilla del Ciclo</h2>
+        <span id="visibleCountLabel">12 contenidos del período</span>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <div class="filter-tabs" role="tablist">
+          <button class="filter-tab active" data-filter="ALL" onclick="setFilter('ALL', this)">Todos</button>
+          <button class="filter-tab" data-filter="Pendiente de material" onclick="setFilter('Pendiente de material', this)">Pendiente de material</button>
+          <button class="filter-tab" data-filter="Publicado" onclick="setFilter('Publicado', this)">Publicado</button>
+        </div>
+        <button class="btn btn-solid" onclick="openModal()">+ Nuevo Contenido</button>
+      </div>
+    </section>
+
+    <!-- 12 Deliverables Grid -->
+    <main class="cards-grid" id="deliverablesGrid"></main>
+
+    <!-- Paid Media / Administración de Pauta -->
+    <section class="pauta-section">
+      <div class="pauta-intro">
+        <div>
+          <div class="eyebrow" style="color: var(--ochre-soft);">Inversión Publicitaria Incluida</div>
+          <h2>Administración de Pauta Mensual</h2>
+        </div>
+        <p>
+          La gestión operativa, segmentación y optimización de campañas en Meta Ads está incluida dentro del acuerdo mensual. En este módulo se registra el presupuesto directo destinado a pauta y el gasto real ejercido al cierre del mes.
+        </p>
+      </div>
+
+      <div class="pauta-metrics-panel">
+        <div class="pauta-cards-row">
+          <div class="pauta-box">
+            <label for="adBudgetInput">Presupuesto Disponible del Mes (MXN)</label>
+            <div class="pauta-input-wrap">
+              <span class="currency">$</span>
+              <input type="number" id="adBudgetInput" min="0" step="100" value="3000" oninput="updatePauta()" />
+            </div>
+            <span class="pauta-subtext">Monto asignado por Biopeau para anuncios</span>
+          </div>
+
+          <div class="pauta-box">
+            <label for="adSpentInput">Gasto Ejercido al Final del Mes (MXN)</label>
+            <div class="pauta-input-wrap">
+              <span class="currency">$</span>
+              <input type="number" id="adSpentInput" min="0" step="100" value="0" oninput="updatePauta()" />
+            </div>
+            <span class="pauta-subtext">Consumo reportado en administrador comercial</span>
+          </div>
+
+          <div class="pauta-box">
+            <label>Remanente / Balance del Mes</label>
+            <div class="pauta-balance-value" id="adBalanceDisplay">$3,000.00</div>
+            <span class="pauta-subtext" id="adExecutionPercent">0% del presupuesto ejecutado</span>
+          </div>
+        </div>
+
+        <div class="pauta-notes-row">
+          <label for="adCampaignNotes">Campañas Activas / Observaciones de Pauta</label>
+          <input type="text" id="adCampaignNotes" value="Campaña de mensajes a WhatsApp — Valoración Dermatológica y Bioestimuladores" onchange="updatePauta()" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Split: Requerimientos Especiales y Side Business & Minutas -->
+    <section class="bottom-split">
+      <!-- Left: Requerimientos Especiales y Side Business -->
+      <div class="split-panel-left">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">Solicitudes Extra &amp; Nuevas Líneas</div>
+            <h2>Requerimientos Especiales y Side Business</h2>
+          </div>
+          <span class="tag" id="reqCounterTag">0 activos</span>
+        </div>
+
+        <form class="inline-add-form" onsubmit="addRequirement(event)">
+          <input type="text" id="newReqInput" placeholder="Añadir requerimiento especial o acción de Side Business..." required />
+          <button type="submit">Añadir</button>
+        </form>
+
+        <ul class="req-list" id="requirementsList"></ul>
+      </div>
+
+      <!-- Right: Minutas & Acuerdos -->
+      <div class="split-panel-right">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow" style="color: var(--ochre-soft);">Bitácora Ejecutiva</div>
+            <h2>Minutas &amp; Acuerdos</h2>
+          </div>
+          <span class="tag" id="minutesCounterTag">0 registros</span>
+        </div>
+
+        <form class="minute-form" onsubmit="addMinute(event)">
+          <input type="text" id="minuteDateInput" placeholder="Fecha (ej. 04 Dic)" required />
+          <input type="text" id="minuteTitleInput" placeholder="Tema de sesión o acuerdo..." required />
+          <textarea id="minuteBodyInput" placeholder="Puntos clave acordados, pendientes de grabación o ajustes de estrategia..." required></textarea>
+          <div class="minute-submit-row">
+            <button type="submit" class="btn btn-ochre">Registrar Minuta</button>
+          </div>
+        </form>
+
+        <div class="minutes-feed" id="minutesList"></div>
+      </div>
+    </section>
+
+    <!-- Editorial Footer -->
+    <footer class="editorial-footer">
+      <span>BIOPEAU — Escritorio de Trabajo (12 Contenidos / $6,500 MXN Mensuales)</span>
+      <span>Sincronizado en tiempo real con Firebase Realtime Database</span>
+    </footer>
+  </div>
+
+  <!-- Modal for Editing / Creating Deliverable -->
+  <div class="modal-backdrop" id="deliverableModal" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle">Editar Contenido</h3>
+        <button class="btn" onclick="closeModal()">Cerrar</button>
+      </div>
+
+      <form id="deliverableForm" onsubmit="saveDeliverable(event)">
+        <input type="hidden" id="editItemId" />
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="fieldTitle">Título / Tema del Guion</label>
+            <input type="text" id="fieldTitle" required />
+          </div>
+
+          <div class="form-field">
+            <label for="fieldFormat">Formato / Canales</label>
+            <select id="fieldFormat">
+              <option value="Reel IG + TikTok">Reel IG + TikTok</option>
+              <option value="Carrusel IG + TikTok">Carrusel IG + TikTok</option>
+              <option value="Video Educativo 9:16">Video Educativo 9:16</option>
+              <option value="Caso Clínico / Antes y Después">Caso Clínico / Antes y Después</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="fieldPillar">Tratamiento</label>
+            <input type="text" id="fieldPillar" placeholder="Ej. Bioestimuladores, Rosácea..." required />
+          </div>
+
+          <div class="form-field">
+            <label for="fieldStatus">Estatus del Contenido</label>
+            <select id="fieldStatus">
+              <option value="Pendiente de material">Pendiente de material</option>
+              <option value="Publicado">Publicado</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="fieldDate">Fecha Programada</label>
+            <input type="text" id="fieldDate" placeholder="Ej. 06 Dic" />
+          </div>
+
+          <div class="form-field full">
+            <label for="fieldNotes">Notas de Guion, Material Requerido y Copy</label>
+            <textarea id="fieldNotes" placeholder="Describe qué clips debe grabar la Dra. Gina, estructura del guion o copy para IG/TikTok..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger" id="deleteDeliverableBtn" onclick="deleteCurrentDeliverable()">Eliminar Pieza</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-solid">Guardar Cambios</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toastMsg">Guardado</div>
+
+  <script>
+    const STORAGE_KEY = "biopeau_escritorio_v4";
+
+    /* Configuración Firebase Realtime Database */
+    const firebaseConfig = {
+      apiKey: "AIzaSyCsKabzmS6_B26p6s4W2zj0laLRS9zdKO8",
+      authDomain: "biopeau-escritorio.firebaseapp.com",
+      databaseURL: "https://biopeau-escritorio-default-rtdb.firebaseio.com",
+      projectId: "biopeau-escritorio",
+      storageBucket: "biopeau-escritorio.firebasestorage.app",
+      messagingSenderId: "17166465309",
+      appId: "1:17166465309:web:fa43a050ce4026237f09f4"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const BIOPEAU_REF = db.ref("biopeau/workspaceState");
+
+    let isApplyingRemote = false;
+
+    const DEFAULT_STATE = {
+      meta: {
+        cycleMonth: "Diciembre 2026",
+        cutoffDate: "30 de Diciembre, 2026",
+        nextPaymentDate: "30 de Diciembre, 2026",
+        isCurrentMonthPaid: false
+      },
+      pauta: {
+        budget: 3000,
+        spent: 0,
+        notes: "Campaña de mensajes a WhatsApp — Valoración Dermatológica y Bioestimuladores"
+      },
+      deliverables: [
+        {
+          id: 1,
+          title: "Reparación de Barrera Cutánea en Invierno",
+          format: "Reel IG + TikTok",
+          pillar: "Dermatología Clínica",
+          status: "Publicado",
+          date: "02 Dic",
+          notes: "Guion aprobado y publicado en Instagram y TikTok. Enfoque en ceramidas y limpieza suave sin sensación tirante."
+        },
+        {
+          id: 2,
+          title: "Mitos del Protector Solar en Días Nublados",
+          format: "Reel IG + TikTok",
+          pillar: "Fotoprotección",
+          status: "Publicado",
+          date: "04 Dic",
+          notes: "Publicado en ambas plataformas. Reaplicación cada 3–4 horas y diferencia entre radiación UVA y UVB."
+        },
+        {
+          id: 3,
+          title: "Bioestimuladores de Colágeno vs. Rellenos",
+          format: "Video Educativo 9:16",
+          pillar: "Bioestimuladores",
+          status: "Pendiente de material",
+          date: "07 Dic",
+          notes: "Guion listo. Pendiente recibir tomas a cámara de la Dra. Gina explicando firmeza progresiva y naturalidad."
+        },
+        {
+          id: 4,
+          title: "Rutina Minimalista de 3 Pasos para Piel Sensible",
+          format: "Carrusel IG + TikTok",
+          pillar: "Skincare Médico",
+          status: "Pendiente de material",
+          date: "10 Dic",
+          notes: "Pendiente fotografía de productos dermocosméticos recomendados en consultorio para armar secuencias."
+        },
+        {
+          id: 5,
+          title: "Rosácea: Detonantes Silenciosos y Control",
+          format: "Reel IG + TikTok",
+          pillar: "Patología Cutánea",
+          status: "Pendiente de material",
+          date: "12 Dic",
+          notes: "Pendiente clip vertical de 35 segundos en consultorio; guion con gancho directo sobre enrojecimiento facial."
+        },
+        {
+          id: 6,
+          title: "Toxina Botulínica Preventiva: Cuándo Iniciar",
+          format: "Reel IG + TikTok",
+          pillar: "Armonización Sutil",
+          status: "Pendiente de material",
+          date: "15 Dic",
+          notes: "Guion redactado. Se requieren tomas de marcación facial o explicación en espejo clínico."
+        },
+        {
+          id: 7,
+          title: "Melasma y Manchas Solares: Por Qué Vuelven",
+          format: "Video Educativo 9:16",
+          pillar: "Pigmentación",
+          status: "Pendiente de material",
+          date: "17 Dic",
+          notes: "Pendiente grabación de voz y tomas de apoyo sobre disciplina diaria y tratamientos despigmentantes."
+        },
+        {
+          id: 8,
+          title: "Acné Adulto: Errores Comunes con Activos Fuertes",
+          format: "Reel IG + TikTok",
+          pillar: "Acné & Textura",
+          status: "Pendiente de material",
+          date: "20 Dic",
+          notes: "Pendiente material grabado sobre irritación por mezclar ácidos sin prescripción dermatológica."
+        },
+        {
+          id: 9,
+          title: "Hydrafacial Médico: Limpieza Profunda sin Agresión",
+          format: "Reel IG + TikTok",
+          pillar: "Aparatología",
+          status: "Pendiente de material",
+          date: "22 Dic",
+          notes: "Pendiente grabar 3 tomas cortas en cabina mostrando el cabezal y textura luminosa posterior."
+        },
+        {
+          id: 10,
+          title: "Cuidado del Contorno de Ojos: Qué Sí Funciona",
+          format: "Carrusel IG + TikTok",
+          pillar: "Rejuvenecimiento",
+          status: "Pendiente de material",
+          date: "24 Dic",
+          notes: "Pendiente foto retrato de la Dra. Gina para portada editorial y validación final de texto."
+        },
+        {
+          id: 11,
+          title: "Peeling Químico Suave para Luminosidad Decembrina",
+          format: "Reel IG + TikTok",
+          pillar: "Renovación Celular",
+          status: "Pendiente de material",
+          date: "27 Dic",
+          notes: "Pendiente video corto explicando tiempos de recuperación y cuidados posteriores."
+        },
+        {
+          id: 12,
+          title: "Propósitos Dermatológicos 2027: Agenda tu Valoración",
+          format: "Reel IG + TikTok",
+          pillar: "Conversión Clínica",
+          status: "Pendiente de material",
+          date: "29 Dic",
+          notes: "Pieza de cierre de mes con llamado directo a agendar diagnóstico integral para enero."
+        }
+      ],
+      requirements: [
+        {
+          id: 101,
+          text: "Grabar en bloque 6 guiones pendientes para asegurar entrega antes del corte del 30 de diciembre",
+          date: "Prioridad Ciclo",
+          done: false
+        },
+        {
+          id: 102,
+          text: "Side Business: Definir estructura y presentación de kits post-cuidado dermatológico en clínica",
+          date: "Side Business",
+          done: false
+        },
+        {
+          id: 103,
+          text: "Side Business: Preparar catálogo digital breve de productos dermocosméticos disponibles en recepción",
+          date: "Side Business",
+          done: true
+        }
+      ],
+      minutes: [
+        {
+          id: 201,
+          date: "01 Dic 2026",
+          title: "Arranque de Ciclo Diciembre & Reglas de Operación",
+          body: "• Acuerdo mensual vigente: 12 contenidos (parrilla, guiones, edición de video y posteo en IG + TikTok) + administración de pauta por $6,500 MXN.\n• Pago anticipado: El ciclo de diciembre queda registrado como pendiente de pago (venció 30 nov); próximo pago el 30 de diciembre para cubrir enero.\n• Se confirma que los contenidos vencen en la fecha de corte y no son acumulables."
+        }
+      ]
+    };
+
+    let state = loadState();
+    let activeFilter = "ALL";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        if (!parsed.deliverables || !Array.isArray(parsed.deliverables)) {
+          return structuredClone(DEFAULT_STATE);
+        }
+        return {
+          meta: { ...DEFAULT_STATE.meta, ...(parsed.meta || {}) },
+          pauta: { ...DEFAULT_STATE.pauta, ...(parsed.pauta || {}) },
+          deliverables: parsed.deliverables,
+          requirements: parsed.requirements || [],
+          minutes: parsed.minutes || []
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function setSyncBadge(status, label) {
+      const badge = document.getElementById("syncBadge");
+      const text = document.getElementById("syncText");
+      if (!badge || !text) return;
+      badge.className = "sync-badge " + status;
+      text.textContent = label;
+    }
+
+    function saveState(toastText = "Sincronizado") {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+      if (!isApplyingRemote) {
+        setSyncBadge("syncing", "Guardando en nube...");
+        BIOPEAU_REF.set(state)
+          .then(() => {
+            setSyncBadge("online", "Firebase en vivo");
+          })
+          .catch((err) => {
+            console.error("Error sincronizando Firebase:", err);
+            setSyncBadge("offline", "Modo local (sin red)");
+          });
+      }
+
+      if (toastText) showToast(toastText);
+    }
+
+    /* Escucha en tiempo real de Firebase */
+    function initFirebaseSync() {
+      db.ref(".info/connected").on("value", (snap) => {
+        if (snap.val() === true) {
+          setSyncBadge("online", "Firebase en vivo");
+        } else {
+          setSyncBadge("offline", "Conectando nube...");
+        }
+      });
+
+      BIOPEAU_REF.on("value", (snapshot) => {
+        const remoteData = snapshot.val();
+        if (remoteData && Array.isArray(remoteData.deliverables)) {
+          isApplyingRemote = true;
+          state = {
+            meta: { ...DEFAULT_STATE.meta, ...(remoteData.meta || {}) },
+            pauta: { ...DEFAULT_STATE.pauta, ...(remoteData.pauta || {}) },
+            deliverables: remoteData.deliverables,
+            requirements: remoteData.requirements || [],
+            minutes: remoteData.minutes || []
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+          isApplyingRemote = false;
+          setSyncBadge("online", "Firebase en vivo");
+        } else if (!remoteData) {
+          // Primera inicialización en Firebase con los datos actuales
+          BIOPEAU_REF.set(state)
+            .then(() => setSyncBadge("online", "Firebase inicializado"))
+            .catch(() => setSyncBadge("offline", "Error permisos Firebase"));
+        }
+      }, (error) => {
+        console.error("Error de lectura Firebase:", error);
+        setSyncBadge("offline", "Error lectura Firebase");
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatCurrency(num) {
+      const value = Number(num) || 0;
+      return "$" + value.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function renderMeta() {
+      document.getElementById("cycleMonth").value = state.meta.cycleMonth;
+      document.getElementById("cutoffDate").value = state.meta.cutoffDate;
+      document.getElementById("nextPaymentDate").value = state.meta.nextPaymentDate || "30 de Diciembre, 2026";
+      document.getElementById("runningMonthText").textContent = state.meta.cycleMonth;
+
+      const payBadge = document.getElementById("paymentStatusBadge");
+      if (state.meta.isCurrentMonthPaid) {
+        payBadge.textContent = "Mes vigente cubierto por anticipado";
+        payBadge.classList.add("paid");
+      } else {
+        payBadge.textContent = "Pendiente de pago (venció 30 nov)";
+        payBadge.classList.remove("paid");
+      }
+    }
+
+    function updateMeta() {
+      state.meta.cycleMonth = document.getElementById("cycleMonth").value.trim() || "Diciembre 2026";
+      state.meta.cutoffDate = document.getElementById("cutoffDate").value.trim() || "30 de Diciembre, 2026";
+      state.meta.nextPaymentDate = document.getElementById("nextPaymentDate").value.trim() || "30 de Diciembre, 2026";
+      document.getElementById("runningMonthText").textContent = state.meta.cycleMonth;
+      saveState("Parámetros de ciclo actualizados");
+    }
+
+    function togglePaymentStatus() {
+      state.meta.isCurrentMonthPaid = !state.meta.isCurrentMonthPaid;
+      renderMeta();
+      saveState(state.meta.isCurrentMonthPaid ? "Pago del mes marcado como cubierto" : "Pago marcado como pendiente");
+    }
+
+    function renderProgress() {
+      const items = state.deliverables;
+      const total = items.length;
+      const published = items.filter(i => i.status === "Publicado").length;
+      const pendingMaterial = items.filter(i => i.status === "Pendiente de material").length;
+
+      const pct = total > 0 ? Math.round((published / total) * 100) : 0;
+
+      document.getElementById("publishedCountBig").textContent = String(published).padStart(2, "0");
+      document.getElementById("totalCountBig").textContent = total;
+      document.getElementById("progressPercentLabel").textContent = `${pct}%`;
+      document.getElementById("progressBarFill").style.width = `${pct}%`;
+
+      document.getElementById("statPendingMaterial").textContent = pendingMaterial;
+      document.getElementById("statPublished").textContent = published;
+    }
+
+    function setFilter(filter, btn) {
+      activeFilter = filter;
+      document.querySelectorAll(".filter-tab").forEach(t => t.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderDeliverables();
+    }
+
+    function renderDeliverables() {
+      const grid = document.getElementById("deliverablesGrid");
+      const filtered = activeFilter === "ALL"
+        ? state.deliverables
+        : state.deliverables.filter(d => d.status === activeFilter);
+
+      document.getElementById("visibleCountLabel").textContent =
+        `${filtered.length} de ${state.deliverables.length} contenidos del período`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; padding: 48px 28px; text-align: center; background: var(--paper);">
+            <p style="font-family: var(--serif); font-size: 1.4rem; color: var(--forest); margin-bottom: 8px;">No hay contenidos en esta vista</p>
+            <p style="font-size: 0.85rem; color: var(--ink-soft);">Cambia el filtro superior o añade un nuevo contenido.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((item) => {
+        const globalIdx = state.deliverables.findIndex(d => d.id === item.id) + 1;
+        const numStr = String(globalIdx).padStart(2, "0");
+        const isPublished = item.status === "Publicado";
+
+        return `
+          <article class="content-card ${isPublished ? "is-published" : ""}">
+            <div>
+              <div class="card-top">
+                <div class="card-index">${numStr}</div>
+                <div class="card-badges">
+                  <span class="badge-format">${escapeHTML(item.format)}</span>
+                  <span class="badge-pillar">${escapeHTML(item.pillar)}</span>
+                </div>
+              </div>
+
+              <div class="card-body" style="margin-top: 14px;">
+                <h3>${escapeHTML(item.title)}</h3>
+                <p class="card-notes">${escapeHTML(item.notes || "Sin notas de guion o grabación.")}</p>
+                <div class="card-meta-line">
+                  <span>IG + TikTok · Guion &amp; Edición</span>
+                  <span>Fecha: <strong>${escapeHTML(item.date || "Por definir")}</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <select
+                class="status-select"
+                data-status="${escapeHTML(item.status)}"
+                aria-label="Cambiar estatus de ${escapeHTML(item.title)}"
+                onchange="changeDeliverableStatus(${item.id}, this.value)"
+              >
+                <option value="Pendiente de material" ${item.status === "Pendiente de material" ? "selected" : ""}>Pendiente de material</option>
+                <option value="Publicado" ${item.status === "Publicado" ? "selected" : ""}>Publicado</option>
+              </select>
+
+              <button class="icon-btn" onclick="openModal(${item.id})">Editar</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function changeDeliverableStatus(id, newStatus) {
+      const target = state.deliverables.find(d => d.id === id);
+      if (!target) return;
+      target.status = newStatus;
+      saveState(`Estatus: ${newStatus}`);
+      renderProgress();
+      renderDeliverables();
+    }
+
+    function resetCycleAtCutoff() {
+      const confirmMsg =
+        "¿Confirmas el cierre de corte y reinicio del ciclo?\n\n" +
+        "• Los contenidos no publicados vencen y no se acumulan.\n" +
+        "• Todas las tarjetas volverán a 'Pendiente de material'.\n" +
+        "• El gasto de pauta del mes se reiniciará a $0.";
+      if (!confirm(confirmMsg)) return;
+
+      state.deliverables.forEach(item => {
+        item.status = "Pendiente de material";
+      });
+      state.pauta.spent = 0;
+
+      saveState("Ciclo cerrado y reiniciado para nuevo período");
+      renderAll();
+    }
+
+    /* Paid Media / Pauta Administration */
+    function renderPauta() {
+      const budget = Number(state.pauta.budget) || 0;
+      const spent = Number(state.pauta.spent) || 0;
+      const balance = budget - spent;
+      const pct = budget > 0 ? Math.round((spent / budget) * 100) : 0;
+
+      document.getElementById("adBudgetInput").value = budget;
+      document.getElementById("adSpentInput").value = spent;
+      document.getElementById("adCampaignNotes").value = state.pauta.notes || "";
+
+      const balanceEl = document.getElementById("adBalanceDisplay");
+      balanceEl.textContent = formatCurrency(balance);
+      if (balance < 0) {
+        balanceEl.classList.add("over-budget");
+      } else {
+        balanceEl.classList.remove("over-budget");
+      }
+
+      document.getElementById("adExecutionPercent").textContent =
+        balance >= 0
+          ? `${pct}% del presupuesto ejecutado`
+          : `Excedente de ${formatCurrency(Math.abs(balance))} sobre presupuesto`;
+    }
+
+    function updatePauta() {
+      state.pauta.budget = parseFloat(document.getElementById("adBudgetInput").value) || 0;
+      state.pauta.spent = parseFloat(document.getElementById("adSpentInput").value) || 0;
+      state.pauta.notes = document.getElementById("adCampaignNotes").value.trim();
+
+      const budget = state.pauta.budget;
+      const spent = state.pauta.spent;
+      const balance = budget - spent;
+      const pct = budget > 0 ? Math.round((spent / budget) * 100) : 0;
+
+      const balanceEl = document.getElementById("adBalanceDisplay");
+      balanceEl.textContent = formatCurrency(balance);
+      balanceEl.classList.toggle("over-budget", balance < 0);
+
+      document.getElementById("adExecutionPercent").textContent =
+        balance >= 0
+          ? `${pct}% del presupuesto ejecutado`
+          : `Excedente de ${formatCurrency(Math.abs(balance))} sobre presupuesto`;
+
+      saveState("Pauta mensual actualizada");
+    }
+
+    /* Modal Logic */
+    function openModal(id = null) {
+      const modal = document.getElementById("deliverableModal");
+      const deleteBtn = document.getElementById("deleteDeliverableBtn");
+
+      if (id !== null) {
+        const item = state.deliverables.find(d => d.id === id);
+        if (!item) return;
+        document.getElementById("modalTitle").textContent = "Editar Contenido";
+        document.getElementById("editItemId").value = item.id;
+        document.getElementById("fieldTitle").value = item.title;
+        document.getElementById("fieldFormat").value = item.format;
+        document.getElementById("fieldPillar").value = item.pillar;
+        document.getElementById("fieldStatus").value = item.status;
+        document.getElementById("fieldDate").value = item.date || "";
+        document.getElementById("fieldNotes").value = item.notes || "";
+        deleteBtn.style.display = "inline-flex";
+      } else {
+        document.getElementById("modalTitle").textContent = "Nuevo Contenido";
+        document.getElementById("editItemId").value = "";
+        document.getElementById("fieldTitle").value = "";
+        document.getElementById("fieldFormat").value = "Reel IG + TikTok";
+        document.getElementById("fieldPillar").value = "Dermatología Clínica";
+        document.getElementById("fieldStatus").value = "Pendiente de material";
+        document.getElementById("fieldDate").value = "";
+        document.getElementById("fieldNotes").value = "";
+        deleteBtn.style.display = "none";
+      }
+
+      modal.classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("deliverableModal").classList.remove("open");
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === "deliverableModal") closeModal();
+    }
+
+    function saveDeliverable(e) {
+      e.preventDefault();
+      const idVal = document.getElementById("editItemId").value;
+      const payload = {
+        title: document.getElementById("fieldTitle").value.trim(),
+        format: document.getElementById("fieldFormat").value,
+        pillar: document.getElementById("fieldPillar").value.trim() || "General",
+        status: document.getElementById("fieldStatus").value,
+        date: document.getElementById("fieldDate").value.trim() || "Por definir",
+        notes: document.getElementById("fieldNotes").value.trim()
+      };
+
+      if (idVal) {
+        const idx = state.deliverables.findIndex(d => d.id === Number(idVal));
+        if (idx !== -1) {
+          state.deliverables[idx] = { ...state.deliverables[idx], ...payload };
+        }
+        saveState("Contenido actualizado");
+      } else {
+        const newId = state.deliverables.length
+          ? Math.max(...state.deliverables.map(d => d.id)) + 1
+          : 1;
+        state.deliverables.push({ id: newId, ...payload });
+        saveState("Nuevo contenido añadido");
+      }
+
+      closeModal();
+      renderAll();
+    }
+
+    function deleteCurrentDeliverable() {
+      const idVal = Number(document.getElementById("editItemId").value);
+      if (!idVal) return;
+      state.deliverables = state.deliverables.filter(d => d.id !== idVal);
+      saveState("Contenido eliminado");
+      closeModal();
+      renderAll();
+    }
+
+    /* Special Requirements & Side Business */
+    function renderRequirements() {
+      const list = document.getElementById("requirementsList");
+      const activeCount = state.requirements.filter(r => !r.done).length;
+      document.getElementById("reqCounterTag").textContent = `${activeCount} activos`;
+
+      if (state.requirements.length === 0) {
+        list.innerHTML = `<li style="padding:18px 0; font-size:0.86rem; color:var(--ink-soft);">Sin requerimientos especiales ni acciones de Side Business pendientes.</li>`;
+        return;
+      }
+
+      list.innerHTML = state.requirements.map(req => `
+        <li class="req-item">
+          <label class="req-left">
+            <input type="checkbox" class="req-checkbox" ${req.done ? "checked" : ""} onchange="toggleRequirement(${req.id})" />
+            <div>
+              <span class="req-text ${req.done ? "done" : ""}">${escapeHTML(req.text)}</span>
+              <span class="req-date">${escapeHTML(req.date)}</span>
+            </div>
+          </label>
+          <button class="del-mini" title="Eliminar" onclick="deleteRequirement(${req.id})">✕</button>
+        </li>
+      `).join("");
+    }
+
+    function addRequirement(e) {
+      e.preventDefault();
+      const input = document.getElementById("newReqInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const today = new Date().toLocaleDateString("es-MX", { day: "2-digit", month: "short" });
+      state.requirements.unshift({
+        id: Date.now(),
+        text,
+        date: `Añadido ${today}`,
+        done: false
+      });
+
+      input.value = "";
+      saveState("Requerimiento añadido");
+      renderRequirements();
+    }
+
+    function toggleRequirement(id) {
+      const item = state.requirements.find(r => r.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      saveState("Estatus actualizado");
+      renderRequirements();
+    }
+
+    function deleteRequirement(id) {
+      state.requirements = state.requirements.filter(r => r.id !== id);
+      saveState("Requerimiento eliminado");
+      renderRequirements();
+    }
+
+    /* Minutes Log */
+    function renderMinutes() {
+      const feed = document.getElementById("minutesList");
+      document.getElementById("minutesCounterTag").textContent = `${state.minutes.length} registros`;
+
+      if (state.minutes.length === 0) {
+        feed.innerHTML = `<p style="font-size:0.86rem; opacity:0.75;">No hay minutas registradas aún.</p>`;
+        return;
+      }
+
+      feed.innerHTML = state.minutes.map(m => `
+        <article class="minute-entry">
+          <div class="minute-entry-head">
+            <span class="minute-entry-date">${escapeHTML(m.date)}</span>
+            <button class="del-mini" style="color:var(--linen);" title="Eliminar minuta" onclick="deleteMinute(${m.id})">✕</button>
+          </div>
+          <h4>${escapeHTML(m.title)}</h4>
+          <p>${escapeHTML(m.body)}</p>
+        </article>
+      `).join("");
+    }
+
+    function addMinute(e) {
+      e.preventDefault();
+      const dateInput = document.getElementById("minuteDateInput");
+      const titleInput = document.getElementById("minuteTitleInput");
+      const bodyInput = document.getElementById("minuteBodyInput");
+
+      if (!titleInput.value.trim() || !bodyInput.value.trim()) return;
+
+      state.minutes.unshift({
+        id: Date.now(),
+        date: dateInput.value.trim() || "Sin fecha",
+        title: titleInput.value.trim(),
+        body: bodyInput.value.trim()
+      });
+
+      dateInput.value = "";
+      titleInput.value = "";
+      bodyInput.value = "";
+      saveState("Minuta registrada");
+      renderMinutes();
+    }
+
+    function deleteMinute(id) {
+      state.minutes = state.minutes.filter(m => m.id !== id);
+      saveState("Minuta eliminada");
+      renderMinutes();
+    }
+
+    /* WhatsApp Summary Export */
+    function copyWhatsAppSummary() {
+      const total = state.deliverables.length;
+      const published = state.deliverables.filter(d => d.status === "Publicado").length;
+      const pendingMat = state.deliverables.filter(d => d.status === "Pendiente de material").length;
+      const budget = Number(state.pauta.budget) || 0;
+      const spent = Number(state.pauta.spent) || 0;
+      const balance = budget - spent;
+      const payLabel = state.meta.isCurrentMonthPaid ? "Cubierto" : "Pendiente (venció 30 nov)";
+
+      const lines = [
+        `*BIOPEAU — ESCRITORIO DE TRABAJO*`,
+        `Mes vigente: ${state.meta.cycleMonth} | Corte: ${state.meta.cutoffDate}`,
+        `Acuerdo: 12 contenidos (IG + TikTok) + Pauta | $6,500 MXN/mes`,
+        `Estatus pago vigente: ${payLabel}`,
+        `Próximo pago programado: ${state.meta.nextPaymentDate} (cubre enero)`,
+        `Avance: ${published}/${total} publicados (${pendingMat} pendientes de material)`,
+        `*(Nota: los contenidos vencen al corte y no son acumulables)*`,
+        ``,
+        `*PARRILLA DE CONTENIDO:*`
+      ];
+
+      state.deliverables.forEach((d, idx) => {
+        const icon = d.status === "Publicado" ? "✅" : "🎬";
+        lines.push(`${String(idx + 1).padStart(2, "0")}. ${icon} ${d.title} [${d.pillar}] — _${d.status}_`);
+      });
+
+      lines.push(
+        ``,
+        `*ADMINISTRACIÓN DE PAUTA:*`,
+        `• Presupuesto del mes: ${formatCurrency(budget)}`,
+        `• Gasto ejercido: ${formatCurrency(spent)}`,
+        `• Remanente: ${formatCurrency(balance)}`
+      );
+
+      const pendingReqs = state.requirements.filter(r => !r.done);
+      if (pendingReqs.length > 0) {
+        lines.push(``, `*REQUERIMIENTOS ESPECIALES & SIDE BUSINESS:*`);
+        pendingReqs.forEach(r => lines.push(`• ${r.text}`));
+      }
+
+      const text = lines.join("\n");
+      navigator.clipboard.writeText(text)
+        .then(() => showToast("Resumen copiado para WhatsApp"))
+        .catch(() => alert(text));
+    }
+
+    /* JSON Backup & Restore */
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `biopeau-escritorio-${state.meta.cycleMonth.toLowerCase().replace(/\s+/g, "-")}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Respaldo JSON descargado");
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.deliverables || !Array.isArray(parsed.deliverables)) {
+            throw new Error("Formato inválido");
+          }
+          state = {
+            meta: { ...DEFAULT_STATE.meta, ...(parsed.meta || {}) },
+            pauta: { ...DEFAULT_STATE.pauta, ...(parsed.pauta || {}) },
+            deliverables: parsed.deliverables,
+            requirements: parsed.requirements || [],
+            minutes: parsed.minutes || []
+          };
+          saveState("Respaldo importado y subido a Firebase");
+          renderAll();
+        } catch (err) {
+          alert("El archivo seleccionado no es un respaldo válido de Biopeau.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function renderAll() {
+      renderMeta();
+      renderProgress();
+      renderDeliverables();
+      renderPauta();
+      renderRequirements();
+      renderMinutes();
+    }
+
+    // Inicializar vista local inmediata + conexión en vivo con Firebase
+    renderAll();
+    initFirebaseSync();
+  </script>
+</body>
+</html>
