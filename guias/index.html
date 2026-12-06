@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guías Mazunte · Costa de Oaxaca</title>
+  <meta name="description" content="Guías de viaje descargables y mapa interactivo para moverte por Mazunte y la costa de Oaxaca." />
+
+  <!-- Tipografías: Outfit / Plus Jakarta Sans (display geométrica bold) + Space Mono (monoespaciada retro-OS) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: {
+              bg: '#F6F4EE',
+              window: '#F5F3EC',
+              card: '#FCFBF7',
+              grid: '#E5E2D9',
+            },
+            ink: {
+              DEFAULT: '#1A1A1A',
+              charcoal: '#1E1E1E',
+              muted: '#4B4A45',
+              line: '#8E8C84',
+            },
+            brand: {
+              red: '#EA4335',
+              green: '#34A853',
+              blue: '#1A73E8',
+              yellow: '#FBBC04',
+              ice: '#E8F0FE',
+            }
+          },
+          fontFamily: {
+            display: ['"Outfit"', '"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"Space Mono"', 'monospace'],
+          },
+          boxShadow: {
+            'brutal': '6px 6px 0px #1A1A1A',
+            'brutal-sm': '3px 3px 0px #1A1A1A',
+            'brutal-xs': '2px 2px 0px #1A1A1A',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Cuadrícula sutil tipo papel técnico sobre fondo hueso */
+    .bg-tech-grid {
+      background-color: #F6F4EE;
+      background-image:
+        linear-gradient(to right, #E5E2D9 1px, transparent 1px),
+        linear-gradient(to bottom, #E5E2D9 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* Animación sutil para el cursor pixelado retro */
+    @keyframes cursorFloat {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(-2px, -3px); }
+    }
+    .pixel-cursor {
+      animation: cursorFloat 2.8s ease-in-out infinite;
+    }
+
+    /* Resaltado temporal al seleccionar un pilar lateral */
+    @keyframes cardPulse {
+      0% { transform: translate(0, 0); box-shadow: 3px 3px 0px #1A1A1A; }
+      40% { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px #1A1A1A; }
+      100% { transform: translate(0, 0); box-shadow: 3px 3px 0px #1A1A1A; }
+    }
+    .card-highlight {
+      animation: cardPulse 0.65s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-tech-grid text-ink font-sans antialiased min-h-screen relative overflow-x-hidden flex flex-col justify-between py-6 sm:py-10 px-3 sm:px-6 selection:bg-brand-yellow selection:text-ink">
+
+  <!-- 1. CUATRO FORMAS GEOMÉTRICAS DIAGONALES EN LAS ESQUINAS EXTERIORES -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+    <!-- Superior Izquierda: Rojo vibrante (#EA4335) -->
+    <div class="absolute -top-24 -left-28 sm:-top-20 sm:-left-24 w-72 sm:w-96 h-20 sm:h-28 bg-brand-red rounded-full rotate-[42deg]"></div>
+
+    <!-- Superior Derecha: Verde esmeralda (#34A853) -->
+    <div class="absolute -top-16 -right-28 sm:-top-10 sm:-right-24 w-80 sm:w-[460px] h-24 sm:h-32 bg-brand-green rounded-full rotate-[42deg]"></div>
+
+    <!-- Inferior Izquierda: Azul eléctrico (#1A73E8) -->
+    <div class="absolute -bottom-16 -left-28 sm:-bottom-12 sm:-left-24 w-80 sm:w-[440px] h-24 sm:h-32 bg-brand-blue rounded-full rotate-[42deg]"></div>
+
+    <!-- Inferior Derecha: Amarillo solar (#FBBC04) -->
+    <div class="absolute -bottom-24 -right-24 sm:-bottom-20 sm:-right-20 w-80 sm:w-[460px] h-24 sm:h-36 bg-brand-yellow rounded-full rotate-[42deg]"></div>
+  </div>
+
+  <!-- 2. CONTENEDOR PRINCIPAL: VENTANA RETRO-OS NEO-BRUTALISTA -->
+  <main class="relative z-10 w-full max-w-[940px] mx-auto my-auto bg-paper-window border-2 border-ink rounded-[24px] shadow-brutal overflow-hidden">
+
+    <!-- Barra Superior de la Ventana -->
+    <header class="px-5 sm:px-9 pt-6 sm:pt-8 pb-5 flex items-center justify-between gap-4 border-b border-ink/15">
+      <!-- Marca izquierda: Ícono geométrico 4 colores + título y subtítulo -->
+      <a href="#" id="brand-reset" class="inline-flex items-center gap-3.5 group focus:outline-none">
+        <!-- Ícono geométrico minimalista de 4 colores estilo brackets '< >' -->
+        <svg class="w-11 h-8 sm:w-12 sm:h-9 shrink-0 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Brazo superior izquierdo (Rojo) -->
+          <path d="M24.5 6.5L8.5 18.5C6.2 20.2 6.2 23.8 8.5 25.5L13.5 29.2L29.5 17.2C31.8 15.5 31.8 11.9 29.5 10.2L24.5 6.5Z" fill="#EA4335" stroke="#1A1A1A" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Brazo inferior izquierdo (Azul) -->
+          <path d="M13.5 14.8L8.5 18.5C6.2 20.2 6.2 23.8 8.5 25.5L24.5 37.5L29.5 33.8C31.8 32.1 31.8 28.5 29.5 26.8L13.5 14.8Z" fill="#1A73E8" stroke="#1A1A1A" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Brazo inferior derecho (Amarillo) -->
+          <path d="M39.5 37.5L55.5 25.5C57.8 23.8 57.8 20.2 55.5 18.5L50.5 14.8L34.5 26.8C32.2 28.5 32.2 32.1 34.5 33.8L39.5 37.5Z" fill="#FBBC04" stroke="#1A1A1A" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Brazo superior derecho (Verde) -->
+          <path d="M50.5 29.2L55.5 25.5C57.8 23.8 57.8 20.2 55.5 18.5L39.5 6.5L34.5 10.2C32.2 11.9 32.2 15.5 34.5 17.2L50.5 29.2Z" fill="#34A853" stroke="#1A1A1A" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
+
+        <div class="leading-tight">
+          <span class="block font-sans text-lg sm:text-[21px] font-bold text-ink-charcoal tracking-tight">
+            Guías Mazunte
+          </span>
+          <span class="block font-sans text-xs sm:text-[13px] font-semibold text-brand-blue">
+            Costa de Oaxaca · Recursos Descargables
+          </span>
+        </div>
+      </a>
+
+      <!-- Controles de ventana a la derecha: 3 círculos con borde negro 1.8px -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0" aria-label="Controles de ventana">
+        <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full bg-brand-red border-[1.8px] border-ink inline-block" title="Rutas"></span>
+        <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full bg-brand-yellow border-[1.8px] border-ink inline-block" title="Tarifas"></span>
+        <span class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full bg-brand-green border-[1.8px] border-ink inline-block" title="Playas"></span>
+      </div>
+    </header>
+
+    <!-- 3. ESTRUCTURA INTERIOR DE DOS COLUMNAS (Desktop ~72% / ~28%) Y APILADA (Móvil) -->
+    <div class="px-5 sm:px-9 py-7 sm:py-10 flex flex-col lg:flex-row gap-8 lg:gap-7">
+
+      <!-- COLUMNA IZQUIERDA (Principal ~72%) -->
+      <div class="w-full lg:w-[72%] flex flex-col">
+
+        <!-- Eyebrow Monoespaciado -->
+        <p class="font-mono text-xs sm:text-sm tracking-[0.28em] text-ink-charcoal uppercase mb-3 sm:mb-4">
+          M A Z U N T E &nbsp;-&nbsp; O A X A C A
+        </p>
+
+        <!-- Titular Gigante en Display Bold -->
+        <h1 class="font-display font-extrabold tracking-[-0.03em] leading-[0.95] text-[3.1rem] sm:text-[4.5rem] text-ink-charcoal mb-6 sm:mb-7">
+          <span class="block">Guías de</span>
+          <span class="inline-flex items-center gap-2.5 sm:gap-3.5 text-brand-red">
+            <span>viaje</span>
+            <!-- Tres rayitas de énfasis radiales dibujadas en negro (\, -, /) -->
+            <svg class="w-7 h-10 sm:w-9 sm:h-12 text-ink shrink-0 translate-y-0.5" viewBox="0 0 36 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <line x1="4" y1="14" x2="18" y2="8" stroke="#1A1A1A" stroke-width="3.2" stroke-linecap="round"/>
+              <line x1="6" y1="24" x2="23" y2="24" stroke="#1A1A1A" stroke-width="3.2" stroke-linecap="round"/>
+              <line x1="4" y1="34" x2="18" y2="40" stroke="#1A1A1A" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </h1>
+
+        <!-- Barra Selectora / Filtro Interactiva estilo Input de Terminal Retro -->
+        <div class="relative mb-6 sm:mb-7 max-w-xl">
+          <div
+            role="tablist"
+            aria-label="Filtrar guías por categoría"
+            class="w-full bg-brand-ice border-[1.8px] border-ink rounded-[14px] px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center gap-3 shadow-brutal-xs"
+          >
+            <!-- Flecha '>' a la izquierda -->
+            <span class="font-mono font-bold text-base sm:text-lg text-ink select-none pl-0.5" aria-hidden="true">&gt;</span>
+
+            <!-- Divisor vertical fino -->
+            <span class="w-[1px] h-6 bg-ink/25 shrink-0" aria-hidden="true"></span>
+
+            <!-- Tabs / Selector en fuente monoespaciada -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 flex-1 pr-6">
+              <button
+                type="button"
+                data-filter="all"
+                aria-pressed="true"
+                class="filter-tab font-mono text-xs sm:text-[13px] font-bold px-2.5 py-1.5 rounded-lg bg-ink text-paper-card transition-all cursor-pointer"
+              >
+                Todas las guías
+              </button>
+              <button
+                type="button"
+                data-filter="transporte"
+                aria-pressed="false"
+                class="filter-tab font-mono text-xs sm:text-[13px] font-normal px-2.5 py-1.5 rounded-lg text-ink hover:bg-ink/10 transition-all cursor-pointer"
+              >
+                Transporte
+              </button>
+              <button
+                type="button"
+                data-filter="playas"
+                aria-pressed="false"
+                class="filter-tab font-mono text-xs sm:text-[13px] font-normal px-2.5 py-1.5 rounded-lg text-ink hover:bg-ink/10 transition-all cursor-pointer"
+              >
+                Playas
+              </button>
+            </div>
+          </div>
+
+          <!-- Cursor pixelado retro decorativo en la esquina inferior derecha de la caja -->
+          <svg
+            class="pixel-cursor w-7 h-7 sm:w-8 sm:h-8 absolute -bottom-3.5 -right-2.5 pointer-events-none drop-shadow-[1px_1px_0px_rgba(26,26,26,0.25)]"
+            viewBox="0 0 28 28"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 3V21L8.8 16.6L12.2 24.2L15.4 22.8L12 15.2H18.5L4 3Z"
+              fill="#FFFFFF"
+              stroke="#1A1A1A"
+              stroke-width="2.2"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+
+        <!-- Texto introductorio breve en fuente monoespaciada -->
+        <p class="font-mono text-xs sm:text-[14px] text-ink-charcoal leading-relaxed mb-7">
+          Explora. Descarga. Muévete sin perderte por la costa.
+        </p>
+
+        <!-- LISTADO DE LAS 3 GUÍAS DESCARGABLES -->
+        <section aria-label="Listado de guías descargables" class="flex flex-col gap-4 sm:gap-5">
+
+          <!-- GUÍA 1: ¿CÓMO LLEGAR A MAZUNTE DESDE PUERTO ESCONDIDO? -->
+          <article
+            id="card-rutas"
+            data-category="transporte"
+            data-tags="rutas,transporte"
+            class="guide-card bg-paper-card border-[1.8px] border-ink rounded-[18px] p-4 sm:p-5 shadow-brutal-sm hover:-translate-y-0.5 transition-all duration-200"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <!-- Categoría con acento rojo #EA4335 -->
+              <span class="inline-flex items-center gap-2 font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-ink">
+                <span class="w-2.5 h-2.5 rounded-full bg-brand-red border border-ink inline-block"></span>
+                TRANSPORTE · PDF
+              </span>
+              <span class="font-mono text-[11px] text-ink-muted">01 / RUTA</span>
+            </div>
+
+            <h2 class="font-display text-lg sm:text-[21px] font-extrabold text-ink-charcoal leading-snug mb-2">
+              ¿CÓMO LLEGAR A MAZUNTE DESDE PUERTO ESCONDIDO?
+            </h2>
+
+            <p class="text-xs sm:text-sm text-ink-muted leading-relaxed mb-4">
+              Ruta paso a paso, puntos de abordaje, tiempos estimados y recomendaciones prácticas para trasladarte desde Puerto Escondido hasta Mazunte.
+            </p>
+
+            <!-- Botones píldora neo-brutalistas -->
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <a
+                href="https://drive.google.com/file/d/13oGzLqT_ODprjGvwNVL1rnkAFt8jHK9u/view"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-ink hover:bg-brand-red text-white font-mono text-xs sm:text-[13px] font-bold border-[1.8px] border-ink transition-colors duration-200 active:translate-y-0.5"
+              >
+                <span>Abrir guía</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+
+              <button
+                type="button"
+                data-copy-url="https://drive.google.com/file/d/13oGzLqT_ODprjGvwNVL1rnkAFt8jHK9u/view"
+                class="copy-btn inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-brand-ice text-ink font-mono text-xs sm:text-[13px] font-bold border-[1.8px] border-ink transition-colors duration-200 active:translate-y-0.5 cursor-pointer"
+              >
+                <span class="copy-label">Copiar link</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- GUÍA 2: GUÍA MÓVIL: HORARIOS Y COSTOS DE LAS PASAJERAS -->
+          <article
+            id="card-pasajeras"
+            data-category="transporte"
+            data-tags="pasajeras,tarifas,transporte"
+            class="guide-card bg-paper-card border-[1.8px] border-ink rounded-[18px] p-4 sm:p-5 shadow-brutal-sm hover:-translate-y-0.5 transition-all duration-200"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <!-- Categoría con acento azul #1A73E8 -->
+              <span class="inline-flex items-center gap-2 font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-ink">
+                <span class="w-2.5 h-2.5 rounded-full bg-brand-blue border border-ink inline-block"></span>
+                TRANSPORTE · GUÍA MÓVIL
+              </span>
+              <span class="font-mono text-[11px] text-ink-muted">02 / HORARIOS Y TARIFAS</span>
+            </div>
+
+            <h2 class="font-display text-lg sm:text-[21px] font-extrabold text-ink-charcoal leading-snug mb-2">
+              GUÍA MÓVIL: HORARIOS Y COSTOS DE LAS PASAJERAS
+            </h2>
+
+            <p class="text-xs sm:text-sm text-ink-muted leading-relaxed mb-4">
+              Consulta rápida desde tu celular con tarifas actualizadas, frecuencias y paradas clave del transporte colectivo local entre pueblos costeros.
+            </p>
+
+            <!-- Botones píldora neo-brutalistas -->
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <a
+                href="https://drive.google.com/file/d/1fobxp5OonF69uOXCWfsRf8k2RSarID3s/view"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-ink hover:bg-brand-blue text-white font-mono text-xs sm:text-[13px] font-bold border-[1.8px] border-ink transition-colors duration-200 active:translate-y-0.5"
+              >
+                <span>Abrir guía</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+
+              <button
+                type="button"
+                data-copy-url="https://drive.google.com/file/d/1fobxp5OonF69uOXCWfsRf8k2RSarID3s/view"
+                class="copy-btn inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-brand-ice text-ink font-mono text-xs sm:text-[13px] font-bold border-[1.8px] border-ink transition-colors duration-200 active:translate-y-0.5 cursor-pointer"
+              >
+                <span class="copy-label">Copiar link</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- GUÍA 3: MAPA DE PLAYAS CERCANAS A MAZUNTE -->
+          <article
+            id="card-playas"
+            data-category="playas"
+            data-tags="playas"
+            class="guide-card bg-paper-card border-[1.8px] border-ink rounded-[18px] p-4 sm:p-5 shadow-brutal-sm hover:-translate-y-0.5 transition-all duration-200"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <!-- Categoría con acento verde #34A853 -->
+              <span class="inline-flex items-center gap-2 font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-ink">
+                <span class="w-2.5 h-2.5 rounded-full bg-brand-green border border-ink inline-block"></span>
+                PLAYAS · MAPA INTERACTIVO
+              </span>
+              <span class="font-mono text-[11px] text-ink-muted">03 / COSTA</span>
+            </div>
+
+            <h2 class="font-display text-lg sm:text-[21px] font-extrabold text-ink-charcoal leading-snug mb-2">
+              MAPA DE PLAYAS CERCANAS A MAZUNTE
+            </h2>
+
+            <p class="text-xs sm:text-sm text-ink-muted leading-relaxed mb-4">
+              Recorrido interactivo de calas, miradores y playas vecinas desde Estacahuite hasta Agua Blanca con accesos y ambiente de cada punto.
+            </p>
+
+            <!-- Botones píldora neo-brutalistas -->
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <a
+                href="https://jonpisilmx.github.io/mapadelacosta/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-ink hover:bg-brand-green text-white font-mono text-xs sm:text-[13px] font-bold border-[1.8px] border-ink transition-colors duration-200 active:translate-y-0.5"
+              >
+                <span>Abrir mapa</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+
+              <button
+                type="button"
+                data-copy-url="https://jonpisilmx.github.io/mapadelacosta/"
+                class="copy-btn inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-brand-ice text-ink font-mono text-xs sm:text-[13px] font-bold border-[1.8px] border-ink transition-colors duration-200 active:translate-y-0.5 cursor-pointer"
+              >
+                <span class="copy-label">Copiar link</span>
+              </button>
+            </div>
+          </article>
+
+        </section>
+      </div>
+
+      <!-- COLUMNA DERECHA: BARRA LATERAL CON DIVISOR VERTICAL FINO #8E8C84 -->
+      <aside class="w-full lg:w-[28%] lg:border-l lg:border-ink-line lg:pl-7 pt-6 lg:pt-2 border-t border-ink-line/60 lg:border-t-0 flex flex-col justify-between gap-10">
+
+        <!-- Cuatro pilares en fuente monoespaciada mayúscula con barrita gruesa de color -->
+        <nav aria-label="Pilares temáticos" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-6 sm:gap-5 lg:gap-8">
+
+          <!-- Pilar 1: RUTAS + barra roja (#EA4335) -->
+          <button
+            type="button"
+            data-pillar="rutas"
+            data-target-filter="transporte"
+            data-target-card="card-rutas"
+            class="pillar-btn text-left group cursor-pointer focus:outline-none"
+          >
+            <span class="block font-mono text-xs sm:text-[13px] tracking-[0.2em] text-ink-charcoal group-hover:font-bold transition-all uppercase">
+              RUTAS
+            </span>
+            <span class="block mt-2 w-10 h-[3.5px] rounded-full bg-brand-red group-hover:w-14 transition-all duration-200"></span>
+          </button>
+
+          <!-- Pilar 2: PASAJERAS + barra azul (#1A73E8) -->
+          <button
+            type="button"
+            data-pillar="pasajeras"
+            data-target-filter="transporte"
+            data-target-card="card-pasajeras"
+            class="pillar-btn text-left group cursor-pointer focus:outline-none"
+          >
+            <span class="block font-mono text-xs sm:text-[13px] tracking-[0.2em] text-ink-charcoal group-hover:font-bold transition-all uppercase">
+              PASAJERAS
+            </span>
+            <span class="block mt-2 w-10 h-[3.5px] rounded-full bg-brand-blue group-hover:w-14 transition-all duration-200"></span>
+          </button>
+
+          <!-- Pilar 3: TARIFAS + barra amarilla (#FBBC04) -->
+          <button
+            type="button"
+            data-pillar="tarifas"
+            data-target-filter="transporte"
+            data-target-card="card-pasajeras"
+            class="pillar-btn text-left group cursor-pointer focus:outline-none"
+          >
+            <span class="block font-mono text-xs sm:text-[13px] tracking-[0.2em] text-ink-charcoal group-hover:font-bold transition-all uppercase">
+              TARIFAS
+            </span>
+            <span class="block mt-2 w-10 h-[3.5px] rounded-full bg-brand-yellow group-hover:w-14 transition-all duration-200"></span>
+          </button>
+
+          <!-- Pilar 4: PLAYAS + barra verde (#34A853) -->
+          <button
+            type="button"
+            data-pillar="playas"
+            data-target-filter="playas"
+            data-target-card="card-playas"
+            class="pillar-btn text-left group cursor-pointer focus:outline-none"
+          >
+            <span class="block font-mono text-xs sm:text-[13px] tracking-[0.2em] text-ink-charcoal group-hover:font-bold transition-all uppercase">
+              PLAYAS
+            </span>
+            <span class="block mt-2 w-10 h-[3.5px] rounded-full bg-brand-green group-hover:w-14 transition-all duration-200"></span>
+          </button>
+
+        </nav>
+
+        <!-- Esquina inferior derecha: ilustración lineal minimalista en gris tenue de dos globos terráqueos entrelazados en wireframe -->
+        <div class="flex items-end justify-between lg:justify-end pt-2">
+          <span class="lg:hidden font-mono text-[11px] text-ink-line">
+            Costa de Oaxaca · 2026
+          </span>
+
+          <svg
+            class="w-32 h-20 sm:w-36 sm:h-24 text-ink-line/45 shrink-0"
+            viewBox="0 0 180 110"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <!-- Globo izquierdo wireframe -->
+            <g stroke="currentColor" stroke-width="1.2">
+              <circle cx="64" cy="55" r="44"/>
+              <ellipse cx="64" cy="55" rx="28" ry="44"/>
+              <ellipse cx="64" cy="55" rx="12" ry="44"/>
+              <path d="M22 40C35 45 93 45 106 40"/>
+              <path d="M20 55H108"/>
+              <path d="M22 70C35 65 93 65 106 70"/>
+            </g>
+            <!-- Globo derecho entrelazado wireframe -->
+            <g stroke="currentColor" stroke-width="1.2">
+              <circle cx="116" cy="55" r="44"/>
+              <ellipse cx="116" cy="55" rx="28" ry="44"/>
+              <ellipse cx="116" cy="55" rx="12" ry="44"/>
+              <path d="M74 40C87 45 145 45 158 40"/>
+              <path d="M72 55H160"/>
+              <path d="M74 70C87 65 145 65 158 70"/>
+            </g>
+          </svg>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- Notificación flotante neo-brutalista al copiar enlace -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200"
+  >
+    <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-ink text-white font-mono text-xs font-bold border-2 border-ink shadow-brutal-sm">
+      <span class="w-2.5 h-2.5 rounded-full bg-brand-green inline-block"></span>
+      <span id="toast-message">¡Enlace copiado al portapapeles!</span>
+    </div>
+  </div>
+
+  <!-- JavaScript Autocontenido: Filtrado, Pilares Laterales y Copiado al Portapapeles -->
+  <script>
+    (function () {
+      const filterTabs = document.querySelectorAll('.filter-tab');
+      const guideCards = document.querySelectorAll('.guide-card');
+      const pillarBtns = document.querySelectorAll('.pillar-btn');
+      const copyBtns = document.querySelectorAll('.copy-btn');
+      const brandReset = document.getElementById('brand-reset');
+      const toastEl = document.getElementById('toast');
+      const toastMsgEl = document.getElementById('toast-message');
+      let toastTimer = null;
+
+      // Mostrar toast de confirmación
+      function showToast(msg) {
+        if (!toastEl || !toastMsgEl) return;
+        toastMsgEl.textContent = msg;
+        toastEl.classList.remove('opacity-0', 'translate-y-3');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+          toastEl.classList.add('opacity-0', 'translate-y-3');
+        }, 2300);
+      }
+
+      // Aplicar filtro por categoría ('all', 'transporte', 'playas')
+      function applyCategoryFilter(category) {
+        filterTabs.forEach((tab) => {
+          const isActive = tab.getAttribute('data-filter') === category;
+          tab.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          if (isActive) {
+            tab.className = 'filter-tab font-mono text-xs sm:text-[13px] font-bold px-2.5 py-1.5 rounded-lg bg-ink text-paper-card transition-all cursor-pointer';
+          } else {
+            tab.className = 'filter-tab font-mono text-xs sm:text-[13px] font-normal px-2.5 py-1.5 rounded-lg text-ink hover:bg-ink/10 transition-all cursor-pointer';
+          }
+        });
+
+        guideCards.forEach((card) => {
+          const cardCat = card.getAttribute('data-category');
+          if (category === 'all' || cardCat === category) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      }
+
+      // Eventos en los tabs de la barra '>'
+      filterTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const category = tab.getAttribute('data-filter');
+          applyCategoryFilter(category);
+        });
+      });
+
+      // Eventos en los 4 pilares de la barra lateral derecha
+      pillarBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetFilter = btn.getAttribute('data-target-filter');
+          const targetCardId = btn.getAttribute('data-target-card');
+
+          applyCategoryFilter(targetFilter);
+
+          const targetCard = document.getElementById(targetCardId);
+          if (targetCard) {
+            targetCard.classList.remove('card-highlight');
+            void targetCard.offsetWidth; // Reiniciar animación
+            targetCard.classList.add('card-highlight');
+            targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      });
+
+      // Clic en el logo superior restablece el filtro a "Todas las guías"
+      if (brandReset) {
+        brandReset.addEventListener('click', (e) => {
+          e.preventDefault();
+          applyCategoryFilter('all');
+        });
+      }
+
+      // Función de copiado compatible con iframes y móviles
+      function copyToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          console.error('Error al copiar:', err);
+        }
+        document.body.removeChild(textarea);
+      }
+
+      // Eventos en botones "Copiar link"
+      copyBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const url = btn.getAttribute('data-copy-url');
+          const label = btn.querySelector('.copy-label');
+          if (!url || !label) return;
+
+          copyToClipboard(url).then(() => {
+            const original = label.textContent;
+            label.textContent = '¡Copiado! ✓';
+            btn.classList.remove('bg-white', 'hover:bg-brand-ice');
+            btn.classList.add('bg-brand-yellow');
+
+            showToast('¡Link copiado! Listo para compartir');
+
+            setTimeout(() => {
+              label.textContent = original;
+              btn.classList.remove('bg-brand-yellow');
+              btn.classList.add('bg-white', 'hover:bg-brand-ice');
+            }, 2200);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
